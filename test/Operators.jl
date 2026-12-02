@@ -303,6 +303,27 @@ end
     end
 end
 
+# Whether the 3D dual Laplacian is exact for linear fields on tetrahedron t: every face's
+# signed half-lengths along the outward normal (tetrahedron circumcentre to face circumcentre
+# to neighbour circumcentre) must be nonnegative. `t` must be an interior tetrahedron of a
+# circumcentric dual complex (each face has exactly one neighbour).
+function has_nonnegative_half_lengths(sd, t)
+  cT = sd[sd[t, :tet_center], :dual_point]
+  for f in tetrahedron_triangles(sd, t)
+    tets = vcat(incident(sd, f, :∂t0)..., incident(sd, f, :∂t1)...,
+                incident(sd, f, :∂t2)..., incident(sd, f, :∂t3)...)
+    N = only(filter(!=(t), tets))
+    tv = sd[triangle_vertices(sd, f), :point]
+    n = cross(tv[2] - tv[1], tv[3] - tv[1])
+    opposite = only(setdiff(tetrahedron_vertices(sd, t), triangle_vertices(sd, f)))
+    dot(sd[opposite, :point] - tv[1], n) > 0 && (n = -n)
+    cf = sd[sd[f, :tri_center], :dual_point]
+    cN = sd[sd[N, :tet_center], :dual_point]
+    (dot(cf - cT, n) < 0 || dot(cN - cf, n) < 0) && return false
+  end
+  true
+end
+
 @testset "Dual Laplacian" begin
   # Test basic calculus properties on the interior of the mesh:
   # The second derivative of a linear function is 0.
@@ -328,13 +349,22 @@ end
   end
 
   # 3D
-  # TODO: Investigate this operator as well, although it uses DiagonalHodge
+  # NOTE: Dual volumes are stored unsigned. With circumcentric duals the segment between
+  # neighbouring tetrahedron circumcentres is normal to their shared face, so Δᵈ is exact
+  # for linear fields wherever each signed half-length (tetrahedron circumcentre → face
+  # circumcentre → neighbour circumcentre, along the face normal) is nonnegative. Where a
+  # circumcentre lies beyond a face the unsigned length is wrong and the error is O(1),
+  # so exactness is tested on the interior tetrahedra without such faces.
   sd = tet_msh_sd
   twoX = map(p -> 2*p[1], sd[sd[:tet_center], :dual_point])
   nil = Δᵈ(Val(0), sd)(twoX)
   interior_tets = setdiff(tetrahedra(sd), boundary_inds(Val(3), sd))
-  @test abs(mean(nil[interior_tets])) < 0.03
-  @test std(nil[interior_tets]) < 6.7
+  exact_tets = filter(t -> has_nonnegative_half_lengths(sd, t), interior_tets)
+  # Guard against a vacuous pass: 150 (TetGen 1.5.4) and 246 (TetGen 1.6.1) such tetrahedra.
+  @test length(exact_tets) > 100
+  # Observed maxima: 7.1e-12 (TetGen 1.5.4) and 7.5e-11 (TetGen 1.6.1).
+  @test maximum(abs, nil[exact_tets]) < 1e-9
+  @test_broken maximum(abs, nil[interior_tets]) < 1e-9
 end
 
 @testset "Averaging Operator" begin
