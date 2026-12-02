@@ -2,6 +2,7 @@ module TestMeshes
 
 using Catlab, Catlab.CategoricalAlgebra
 using CombinatorialSpaces
+using LinearAlgebra: cross, dot
 using Test
 
 magnitude = (sqrt ∘ (x -> foldl(+, x*x)))
@@ -170,6 +171,15 @@ magnitude = (sqrt ∘ (x -> foldl(+, x*x)))
 @test length(triangles(◀▶)) == 8
 
 # Testing the Parallelepiped
+
+# Positively oriented tetrahedra of TetGen-generated meshes are right-handed.
+right_handed(s) = all(tetrahedra(s)) do t
+  p0, p1, p2, p3 = s[tetrahedron_vertices(s, t), :point]
+  (s[t, :tet_orientation] ? 1 : -1) * dot(p1 - p0, cross(p2 - p0, p3 - p0)) > 0
+end
+@test right_handed(parallelepiped())
+@test right_handed(parallelepiped(lx = 10, ly = 5, lz = 3, dx = 3, dy = 5))
+@test right_handed(tetgen_readme_mesh())
 
 s = parallelepiped()
 @test orient!(s)

@@ -431,7 +431,7 @@ end
 
 Uses TetGen to generate turn a specificed parallelepiped to a tetrahedralized mesh. `lx`, `ly`, and `lz` kwargs control the side lengths in the respective dimensions and `dx` and `dy` kwargs will translate the top face relative to the bottom face.
 
-Default TetGen command is "pQq1.414a0.1" and user desired cmds can be passed through the `tetcmd` kwarg.
+Default TetGen command is "pQq1.414a0.1" and user desired cmds can be passed through the `tetcmd` kwarg. Tetrahedra are oriented right-handed (positive signed volume).
 """
 function parallelepiped(args...; kwargs...)
   throw(ArgumentError("`parallelepiped` requires loading TetGen.jl. Run `using TetGen` to enable the CombinatorialSpaces TetGen extension."))
@@ -439,7 +439,7 @@ end
 
 """    function tetgen_readme_mesh()
 
-Create the mesh from the TetGen.jl/README.md as a delta set.
+Create the mesh from the TetGen.jl/README.md as a delta set. Tetrahedra are oriented right-handed (positive signed volume).
 
 https://github.com/JuliaGeometry/TetGen.jl/blob/ea73adce3ea4dfa6062eb84b1eff05f3fcab60a5/README.md
 """
