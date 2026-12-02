@@ -233,8 +233,10 @@ end
 
 function dec_c_wedge_product(::Val{m}, ::Val{n}, α, β, wedge_cache) where {m,n}
   α_data = α isa SimplexForm ? α.data : α
+  β_data = β isa SimplexForm ? β.data : β
   res = KernelAbstractions.zeros(get_backend(α_data), eltype(α_data), last(wedge_cache))
-  dec_c_wedge_product!(Val(m), Val(n), res, α, β, wedge_cache[1], wedge_cache[2])
+  # Kernel arguments must be bitstype-adaptable, so pass raw arrays, not wrappers.
+  dec_c_wedge_product!(Val(m), Val(n), res, α_data, β_data, wedge_cache[1], wedge_cache[2])
 end
 
 """    dec_wedge_product(::Val{m}, ::Val{n}, sd::HasDeltaSet, backend=Val(:CPU), arr_cons=identity, cast_float=nothing) where {m,n}
