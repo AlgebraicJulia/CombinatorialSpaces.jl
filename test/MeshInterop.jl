@@ -68,7 +68,7 @@ facets = QuadFace{Cint}[
   [4, 8, 5, 1]]
 markers = Cint[-1, -2, 0, 0, 0, 0]
 msh = GeometryBasics.MetaMesh(points, facets; markers)
-tet_msh = tetrahedralize(msh, "Qvpq1.414a0.1")
+tet_msh = tetrahedralize(msh, "Qpq1.414a0.1")
 
 # Import.
 s = EmbeddedDeltaSet3D(tet_msh)

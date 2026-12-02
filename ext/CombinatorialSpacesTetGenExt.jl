@@ -59,7 +59,7 @@ function CombMeshes.tetgen_readme_mesh()
     [4, 8, 5, 1]]
   markers = Cint[-1, -2, 0, 0, 0, 0]
   msh = MetaMesh(points, facets; markers)
-  tet_msh = tetrahedralize(msh, "Qvpq1.414a0.1")
+  tet_msh = tetrahedralize(msh, "Qpq1.414a0.1")
   s = CombinatorialSpaces.EmbeddedDeltaSet3D(tet_msh)
   CombinatorialSpaces.orient!(s)
   orient_right_handed!(s)
