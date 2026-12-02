@@ -1056,8 +1056,6 @@ dZ = d0 * map(p -> p[3], s[:point])
 primal_s = tetgen_readme_mesh()
 s = EmbeddedDeltaDualComplex3D{Bool, Float64, Point3d}(primal_s)
 subdivide_duals!(s, Barycenter())
-# Adjusts from lefthand rule to righthand rule orientation
-s[:tet_orientation] = .!(s[:tet_orientation])
 
 dXdY = surface_integral_dXdY(s)
 d0 = d(0,s)
