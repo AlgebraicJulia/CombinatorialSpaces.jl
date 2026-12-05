@@ -46,7 +46,7 @@ CombinatorialSpacesTetGenExt = "TetGen"
 [compat]
 ACSets = "0.2"
 Adapt = "4.7.0"
-AppleAccelerate = "0.6, 0.7"
+AppleAccelerate = "0.6, 0.7, 0.8"
 Artifacts = "1.9, 1"
 CUDA = "5.2, 6"
 Catlab = "0.17"
